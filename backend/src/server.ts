@@ -1,4 +1,4 @@
-// Trường-code
+// Trường-code, Mạnh-code
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -6,6 +6,7 @@ import connectDB from "./config/db";
 import authRoutes from "./routes/authRoutes";
 import userRoutes from "./routes/userRoutes";
 import { errorHandler, notFound } from "./middleware/errorMiddleware";
+import morgan from "morgan"; // Mạnh-code
 
 if (!process.env.JWT_SECRET) {
   console.error("Thiếu JWT_SECRET trong file .env");
@@ -16,6 +17,7 @@ const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json());
+app.use(morgan("dev")); // Mạnh-code
 
 app.get("/", (_req, res) => {
   res.json({ message: "API Website Bán Hàng đang chạy" });
@@ -23,6 +25,7 @@ app.get("/", (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.get("/api/health", (_req, res) => res.json({ ok: true })); // Mạnh-code
 
 app.use(notFound);
 app.use(errorHandler);
