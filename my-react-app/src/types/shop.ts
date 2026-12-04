@@ -1,5 +1,5 @@
 // Mạnh-code, Quyen-code
-export type { Role, User } from './user'; // Mạnh-code
+export type { Role, User } from "./user"; // Mạnh-code
 
 // Quyen-code: bắt đầu
 export interface Category {
@@ -8,7 +8,7 @@ export interface Category {
   icon: string;
 }
 
-export type ShopStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
+export type ShopStatus = "pending" | "approved" | "rejected" | "suspended";
 
 export interface Shop {
   _id: string;
@@ -48,3 +48,32 @@ export interface Product {
 }
 // Quyen-code: kết thúc
 
+// Mạnh-code: bắt đầu
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "shipping"
+  | "delivered"
+  | "cancelled";
+
+export interface OrderItem {
+  product: string;
+  name: string;
+  image: string;
+  price: number;
+  qty: number;
+}
+
+export interface Order {
+  _id: string;
+  user: string | { _id: string; name: string; email: string };
+  shop: string | { _id: string; name: string };
+  groupId: string;
+  items: OrderItem[];
+  shippingAddress: { fullName: string; phone: string; address: string };
+  paymentMethod: "cod" | "bank";
+  totalPrice: number;
+  status: OrderStatus;
+  createdAt: string;
+}
+// Mạnh-code: kết thúc
