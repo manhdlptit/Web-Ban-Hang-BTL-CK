@@ -10,7 +10,6 @@ import {
 import api from "../services/api";
 import type { AuthResponse, RegisterForm, User } from "../types/user";
 
-
 interface AuthContextValue {
   user: User | null;
   setUser: (user: User | null) => void;
@@ -20,7 +19,6 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<User>;
   register: (form: RegisterForm) => Promise<User>;
   logout: () => void;
-  
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -28,18 +26,18 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  
-  useEffect() => {
+
+  useEffect(() => {
     if (!localStorage.getItem("token")) {
       setLoading(false);
       return;
     }
     api
       .get<{ user: User }>("/auth/me")
-      
+
       .catch(() => localStorage.removeItem("token"))
       .finally(() => setLoading(false));
-  }
+  });
 
   useEffect(() => {
     const onLogout = () => {
@@ -61,21 +59,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
     });
     const u = saveSession(data);
-    
+
     return u;
   };
 
   const register = async (form: RegisterForm) => {
     const { data } = await api.post<AuthResponse>("/auth/register", form);
     const u = saveSession(data);
-    
+
     return u;
   };
 
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
-    
   };
 
   const value: AuthContextValue = {
@@ -87,7 +84,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login,
     register,
     logout,
-   
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

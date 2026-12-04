@@ -1,14 +1,19 @@
-// Trường-code
-import { Navigate, Route, Routes } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import ProtectedRoute from './components/ProtectedRoute';
-import AdminUsersPage from './pages/AdminUsersPage';
-import LoginPage from './pages/LoginPage';
-import ProfilePage from './pages/ProfilePage';
-import RegisterPage from './pages/RegisterPage';
+// Trường-code, Mạnh-code
+import { Navigate, Route, Routes } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import LoginPage from "./pages/LoginPage";
+import ProfilePage from "./pages/ProfilePage";
+import RegisterPage from "./pages/RegisterPage";
+import ShopLayout from "./components/ShopLayout"; // Mạnh-code
 
 function HomePage() {
-  return <div className="page"><h2>Trang chủ</h2></div>; // các bạn khác thay bằng trang sản phẩm
+  return (
+    <div className="page">
+      <h2>Trang chủ</h2>
+    </div>
+  ); // các bạn khác thay bằng trang sản phẩm
 }
 
 export default function App() {
@@ -23,9 +28,11 @@ export default function App() {
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
 
-        <Route element={<ProtectedRoute roles={['admin']} />}>
+        <Route element={<ProtectedRoute roles={["admin"]} />}>
           <Route path="/admin/users" element={<AdminUsersPage />} />
         </Route>
+        <Route element={<ShopLayout />}> {/* Mạnh-code */}</Route>
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
