@@ -1,4 +1,4 @@
-// Trường-code
+// Trường-code, Quyen-code
 import {
   createContext,
   useCallback,
@@ -9,6 +9,7 @@ import {
 } from "react";
 import api from "../services/api";
 import type { AuthResponse, RegisterForm, User } from "../types/user";
+import type { Shop } from "../types/shop"; // Quyen-code
 
 interface AuthContextValue {
   user: User | null;
@@ -19,6 +20,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<User>;
   register: (form: RegisterForm) => Promise<User>;
   logout: () => void;
+  shop: Shop | null; // Quyen-code
+  refreshShop: () => Promise<void>; // Quyen-code
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -26,6 +29,17 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  // Quyen-code: bắt đầu
+  const [shop, setShop] = useState<Shop | null>(null);
+  const refreshShop = useCallback(async () => {
+    try {
+      const { data } = await api.get<{ shop: Shop | null }>("/shops/mine");
+      setShop(data.shop);
+    } catch {
+      setShop(null);
+    }
+  }, []);
+  // Quyen-code: kết thúc
 
   useEffect(() => {
     if (!localStorage.getItem("token")) {
@@ -34,14 +48,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     api
       .get<{ user: User }>("/auth/me")
-
+      // Quyen-code: bắt đầu (thay dòng gốc của Trường: .then((res) => setUser(res.data.user)))
+      .then(async (res) => {
+        setUser(res.data.user);
+        await refreshShop();
+      })
+      // Quyen-code: kết thúc
       .catch(() => localStorage.removeItem("token"))
       .finally(() => setLoading(false));
-  });
+  }, [refreshShop]); // Quyen-code
 
   useEffect(() => {
     const onLogout = () => {
       setUser(null);
+      setShop(null); // Quyen-code
     };
     window.addEventListener("auth:logout", onLogout);
     return () => window.removeEventListener("auth:logout", onLogout);
@@ -59,20 +79,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
     });
     const u = saveSession(data);
-
+    await refreshShop(); // Quyen-code
     return u;
   };
 
   const register = async (form: RegisterForm) => {
     const { data } = await api.post<AuthResponse>("/auth/register", form);
     const u = saveSession(data);
-
+    await refreshShop(); // Quyen-code
     return u;
   };
 
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
+    setShop(null); // Quyen-code
   };
 
   const value: AuthContextValue = {
@@ -84,6 +105,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login,
     register,
     logout,
+    shop, // Quyen-code
+    refreshShop, // Quyen-code
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

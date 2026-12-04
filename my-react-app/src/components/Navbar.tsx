@@ -1,7 +1,10 @@
-// Trường-code
+// Trường-code, Quyen-code
+import { Link, NavLink, useNavigate } from 'react-router-dom'; // Quyen-code
 import { useAuth } from '../context/AuthContext';
 export default function Navbar() {
+  const { user, isAdmin, logout, shop } = useAuth(); // Quyen-code
   const navigate = useNavigate();
+  const hasChannel = shop && (shop.status === 'approved' || shop.status === 'suspended'); // Quyen-code
   const handleLogout = () => {
     logout();
     navigate('/login');
@@ -12,6 +15,13 @@ export default function Navbar() {
       <Link to="/" className="brand">BanHang</Link>
       
       <div className="nav-links">
+        {/* Quyen-code: bắt đầu */}
+        {user && !isAdmin && (
+          <NavLink to={hasChannel ? '/seller' : '/seller/register'}>
+            {hasChannel ? 'Kênh người bán' : shop ? 'Đơn mở shop' : 'Bán hàng'}
+          </NavLink>
+        )}
+        {/* Quyen-code: kết thúc */}
         
         {user ? (
           <>
