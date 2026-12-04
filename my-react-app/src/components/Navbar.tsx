@@ -1,12 +1,7 @@
-//Trường_code
-
-import { Link, useNavigate } from 'react-router-dom';
+// Trường-code
 import { useAuth } from '../context/AuthContext';
-
 export default function Navbar() {
-  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
-
   const handleLogout = () => {
     logout();
     navigate('/login');
@@ -15,7 +10,9 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <Link to="/" className="brand">BanHang</Link>
+      
       <div className="nav-links">
+        
         {user ? (
           <>
             {isAdmin && <Link to="/admin/users">Quản lý người dùng</Link>}

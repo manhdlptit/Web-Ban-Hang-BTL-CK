@@ -1,4 +1,4 @@
-////Trường_code
+// Trường-code
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -16,7 +16,6 @@ export default function App() {
     <>
       <Navbar />
       <Routes>
-        <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
@@ -27,7 +26,6 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['admin']} />}>
           <Route path="/admin/users" element={<AdminUsersPage />} />
         </Route>
-
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
