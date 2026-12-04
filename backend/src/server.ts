@@ -9,6 +9,8 @@ import { errorHandler, notFound } from "./middleware/errorMiddleware";
 import morgan from "morgan"; // Mạnh-code
 import categoryRoutes from "./routes/categoryRoutes"; // Quyen-code
 import shopRoutes from "./routes/shopRoutes"; // Quyen-code
+import orderRoutes from "./routes/orderRoutes"; // Mạnh-code
+import sellerRoutes from "./routes/sellerRoutes"; // Mạnh-code
 import adminRoutes from "./routes/adminRoutes"; // Quyen-code
 
 if (!process.env.JWT_SECRET) {
@@ -31,6 +33,8 @@ app.use("/api/users", userRoutes);
 app.get("/api/health", (_req, res) => res.json({ ok: true })); // Mạnh-code
 app.use("/api/categories", categoryRoutes); // Quyen-code
 app.use("/api/shops", shopRoutes); // Quyen-code
+app.use("/api/orders", orderRoutes); // Mạnh-code
+app.use("/api/seller", sellerRoutes); // Mạnh-code
 app.use("/api/admin", adminRoutes); // Quyen-code
 
 app.use(notFound);
