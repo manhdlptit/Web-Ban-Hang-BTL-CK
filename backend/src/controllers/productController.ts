@@ -1,10 +1,57 @@
-// Quyen-code
+// Quyen-code, Bach-code
 import Product from '../models/Product';
 import Shop from '../models/Shop';
 import asyncHandler from '../utils/asyncHandler';
 import { HttpError } from '../utils/HttpError';
 import { escapeRegex, pagedResult, paging, param, query } from '../utils/shopHelpers';
 
+// Bach-code: bắt đầu
+const SORTS: Record<string, string> = {
+  newest: '-createdAt',
+  price_asc: 'price',
+  price_desc: '-price',
+  bestseller: '-sold',
+  rating: '-ratingAvg',
+};
+
+export const listProducts = asyncHandler(async (req, res) => {
+  const { q, category, shop, minPrice, maxPrice, sort = 'newest' } = query(req);
+  const { page, limit } = paging(req, 12);
+
+  const shopIds = await Shop.find({ status: 'approved' }).distinct('_id');
+  const filter: Record<string, any> = { active: true, hidden: false, shop: { $in: shopIds } };
+  if (shop) filter.shop = shopIds.map(String).includes(String(shop)) ? shop : { $in: [] };
+  if (q) filter.name = { $regex: escapeRegex(q), $options: 'i' };
+  if (category) filter.category = category;
+  if (minPrice || maxPrice) {
+    filter.price = {};
+    if (minPrice) filter.price.$gte = Number(minPrice);
+    if (maxPrice) filter.price.$lte = Number(maxPrice);
+  }
+
+  const [items, total] = await Promise.all([
+    Product.find(filter)
+      .populate('category', 'name icon')
+      .populate('shop', 'name logo')
+      .sort(SORTS[sort] || SORTS.newest)
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Product.countDocuments(filter),
+  ]);
+  res.json(pagedResult(items, total, page, limit));
+});
+
+export const getProduct = asyncHandler(async (req, res) => {
+  const product = await Product.findById(param(req, 'id'))
+    .populate('category', 'name icon')
+    .populate('shop', 'name logo status');
+  const shop = product?.shop as unknown as { status?: string } | null | undefined;
+  if (!product || !product.active || product.hidden || shop?.status !== 'approved') {
+    throw new HttpError(404, 'Không tìm thấy sản phẩm');
+  }
+  res.json(product);
+});
+// Bach-code: kết thúc
 
 // Quyen-code: bắt đầu
 const pick = (body: Record<string, unknown>) => {

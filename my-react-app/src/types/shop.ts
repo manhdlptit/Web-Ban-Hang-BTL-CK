@@ -1,5 +1,5 @@
-// Mạnh-code, Quyen-code
-export type { Role, User } from "./user"; // Mạnh-code
+// Mạnh-code, Quyen-code, Bach-code
+export type { Role, User } from './user'; // Mạnh-code
 
 // Quyen-code: bắt đầu
 export interface Category {
@@ -8,7 +8,7 @@ export interface Category {
   icon: string;
 }
 
-export type ShopStatus = "pending" | "approved" | "rejected" | "suspended";
+export type ShopStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
 
 export interface Shop {
   _id: string;
@@ -40,7 +40,7 @@ export interface Product {
   category: Category | string;
   shop: ShopRef | string;
   active: boolean;
-  idden: boolean;
+  hidden: boolean;
   hiddenReason: string;
   sold: number;
   ratingAvg: number;
@@ -48,13 +48,25 @@ export interface Product {
 }
 // Quyen-code: kết thúc
 
+// Bach-code: bắt đầu
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
+export interface Review {
+  _id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  user: { _id: string; name: string };
+}
+// Bach-code: kết thúc
+
 // Mạnh-code: bắt đầu
-export type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "shipping"
-  | "delivered"
-  | "cancelled";
+export type OrderStatus = 'pending' | 'confirmed' | 'shipping' | 'delivered' | 'cancelled';
 
 export interface OrderItem {
   product: string;
@@ -71,9 +83,24 @@ export interface Order {
   groupId: string;
   items: OrderItem[];
   shippingAddress: { fullName: string; phone: string; address: string };
-  paymentMethod: "cod" | "bank";
+  paymentMethod: 'cod' | 'bank';
   totalPrice: number;
   status: OrderStatus;
   createdAt: string;
 }
 // Mạnh-code: kết thúc
+
+// Bach-code: bắt đầu
+export interface Stats {
+  users?: number;
+  shops?: number;
+  shopsByStatus?: Partial<Record<ShopStatus, number>>;
+  products: number;
+  orders: number;
+  revenue: number;
+  ordersByStatus: Partial<Record<OrderStatus, number>>;
+  topProducts: { _id: string; name: string; qty: number }[];
+  topShops?: { _id: string; name: string; revenue: number; orders: number }[];
+  daily: { _id: string; revenue: number; orders: number }[];
+}
+// Bach-code: kết thúc
